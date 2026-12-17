@@ -1,0 +1,6 @@
+name: ArduinoAppLab07
+description: "Structural Health Monitoring Edge AI (Thermal 3-Story Model + MQTT Live Share)"
+ports: []
+bricks:
+- arduino:web_ui: {}
+icon: 😀
