@@ -1514,7 +1514,8 @@ th {
   font-family: var(--font-mono);
 }
 
-.eq-filter-btn.active {
+.eq-filter-btn.active,
+.eq-unit-btn.active {
   background: rgba(56, 189, 248, 0.2);
   border-color: var(--primary);
   color: var(--primary);
@@ -2272,6 +2273,28 @@ body.light-mode .share-live-bar {
     width: 100%;
     max-width: 100%;
   }
+}
+
+.scale-desc-banner {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  font-size: 0.86rem;
+  color: var(--text);
+}
+
+tr.scale-row-active {
+  background: rgba(56, 189, 248, 0.14) !important;
+  outline: 2px solid rgba(56, 189, 248, 0.65);
+  outline-offset: -2px;
+}
+
+body.light-mode tr.scale-row-active {
+  background: #e0f2fe !important;
+  outline-color: #0284c7;
 }
 
 @keyframes toastIn {
@@ -3112,6 +3135,122 @@ body.light-mode .share-live-bar {
 
       <div class="card">
         <div class="card-header">
+          <div>
+            <h2>แปลงค่าการสั่นปัจจุบันเป็นหน่วยสากล (PGA &bull; มาตราเมร์กัลลี MMI &bull; แมกนิจูดเทียบเท่า)</h2>
+            <p class="card-desc">แปลงค่าความเร่งจากเซ็นเซอร์จริงหรือโหมดจำลองเป็นหน่วยสากล พร้อมบอกระดับอันตรายและอาการที่เกิดขึ้น</p>
+          </div>
+          <div class="form-row" style="margin-top:0;">
+            <span id="res-live-src-badge" class="badge badge-info">กำลังอ่านค่าสด</span>
+            <button id="btn-res-use-live" class="btn btn-sm btn-primary">📡 ใช้ค่าสดปัจจุบัน</button>
+          </div>
+        </div>
+
+        <div class="eq-station-bar" style="margin-bottom: 12px;">
+          <label>ทดสอบกรอกความเร่ง (g): <input id="res-manual-g" type="number" step="0.005" min="0" max="2" placeholder="เช่น 0.05" /></label>
+          <button id="btn-res-calc-manual" class="btn btn-sm btn-outline">คำนวณเทียบหน่วย</button>
+          <label>ระยะอ้างอิงเทียบแมกนิจูด:
+            <select id="res-ref-dist">
+              <option value="15" selected>15 km (ใกล้จุดศูนย์กลาง)</option>
+              <option value="50">50 km (ระยะกลาง)</option>
+              <option value="100">100 km (ระยะไกล)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="backup-stats-row" style="margin-top:0;">
+          <div class="metric-card-sm">
+            <span>ความเร่งสูงสุด (PGA)</span>
+            <strong id="res-pga-val">0.000 m/s²</strong>
+            <small id="res-pga-sub" style="color:var(--text-muted);font-size:0.74rem;">0.00 %g &bull; 0.0 Gal</small>
+          </div>
+          <div class="metric-card-sm">
+            <span>มาตราเมร์กัลลี (MMI)</span>
+            <strong id="res-mmi-val">MMI I</strong>
+            <small id="res-mmi-sub" style="color:var(--text-muted);font-size:0.74rem;">ไม่รู้สึก</small>
+          </div>
+          <div class="metric-card-sm">
+            <span>แมกนิจูด / ริกเตอร์เทียบเท่า</span>
+            <strong id="res-mag-val">~M 1.0</strong>
+            <small id="res-mag-sub" style="color:var(--text-muted);font-size:0.74rem;">เทียบที่ระยะ 15 km</small>
+          </div>
+          <div class="metric-card-sm">
+            <span>ระดับความอันตราย</span>
+            <strong id="res-danger-val" style="color:#10b981;">ปลอดภัย</strong>
+            <small id="res-danger-sub" style="color:var(--text-muted);font-size:0.74rem;">สภาวะปกติ</small>
+          </div>
+        </div>
+
+        <div id="res-scale-desc" class="scale-desc-banner">
+          <strong>ผลกระทบทางกายภาพในระดับนี้:</strong> ยังไม่รู้สึกถึงแรงสั่นสะเทือน อาคารมีความปลอดภัยสมบูรณ์
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>ตารางที่ 3.2 เกณฑ์เปรียบเทียบหน่วยสากล (ขนาดไหนอันตราย ขนาดไหนเป็นอย่างไร)</h2>
+        </div>
+        <p class="card-desc">แถวที่มีกรอบสีสว่างคือระดับความรุนแรงที่ตรงกับค่าการสั่นสะเทือนปัจจุบันของแบบจำลอง/เซ็นเซอร์</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>มาตราเมร์กัลลี (MMI)</th>
+                <th>ค่าความเร่ง PGA (g / m/s² / Gal)</th>
+                <th>เทียบเท่าแมกนิจูด (ระยะใกล้)</th>
+                <th>ระดับอันตราย / สภาวะโครงงาน</th>
+                <th>อาการที่รู้สึกได้และผลต่ออาคาร</th>
+              </tr>
+            </thead>
+            <tbody id="res-scale-table-body">
+              <tr data-band="I">
+                <td><strong>MMI I</strong></td>
+                <td style="font-family:var(--font-mono);">&lt; 0.0017 g<br><small style="color:var(--text-muted);">&lt; 0.017 m/s² (1.7 Gal)</small></td>
+                <td><strong>&lt; M 2.0</strong></td>
+                <td><span class="badge badge-success">ปลอดภัย (ปกติ)</span></td>
+                <td>คนทั่วไปไม่รู้สึก ตรวจจับได้เฉพาะเซ็นเซอร์ความไวสูง</td>
+              </tr>
+              <tr data-band="II-III">
+                <td><strong>MMI II–III</strong></td>
+                <td style="font-family:var(--font-mono);">0.0017 – 0.014 g<br><small style="color:var(--text-muted);">0.017 – 0.14 m/s² (1.7–14 Gal)</small></td>
+                <td><strong>M 2.0 – 3.4</strong></td>
+                <td><span class="badge badge-success">ไม่อันตราย (ปกติ / ค่อนข้างปกติ)</span></td>
+                <td>รู้สึกสั่นเบาๆ เมื่ออยู่นิ่งบนอาคารสูง ของแขวนแกว่งเล็กน้อย</td>
+              </tr>
+              <tr data-band="IV">
+                <td><strong>MMI IV</strong></td>
+                <td style="font-family:var(--font-mono);">0.014 – 0.039 g<br><small style="color:var(--text-muted);">0.14 – 0.38 m/s² (14–38 Gal)</small></td>
+                <td><strong>M 3.5 – 4.2</strong></td>
+                <td><span class="badge badge-info">ปลอดภัย (ค่อนข้างปกติ)</span></td>
+                <td>หน้าต่าง ประตู จานชามสั่นมีเสียง คล้ายรถบรรทุกหนักวิ่งผ่าน โครงสร้างยังปลอดภัย</td>
+              </tr>
+              <tr data-band="V">
+                <td><strong>MMI V</strong></td>
+                <td style="font-family:var(--font-mono);">0.039 – 0.092 g<br><small style="color:var(--text-muted);">0.38 – 0.90 m/s² (38–90 Gal)</small></td>
+                <td><strong>M 4.3 – 4.9</strong></td>
+                <td><span class="badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;">เฝ้าระวัง (เริ่มเสี่ยงเล็กน้อย)</span></td>
+                <td>รู้สึกชัดเจนทุกคน ของวางไม่มั่นคงล้มได้ ผนังปูนฉาบอาจร้าวเล็กน้อย ควรตรวจเช็กจุดยึด</td>
+              </tr>
+              <tr data-band="VI">
+                <td><strong>MMI VI</strong></td>
+                <td style="font-family:var(--font-mono);">0.092 – 0.18 g<br><small style="color:var(--text-muted);">0.90 – 1.77 m/s² (90–177 Gal)</small></td>
+                <td><strong>M 5.0 – 5.6</strong></td>
+                <td><span class="badge" style="background:rgba(249,115,22,0.22);color:#fb923c;">อันตรายปานกลาง (เฝ้าระวัง / ผิดปกติ)</span></td>
+                <td>เดินทรงตัวยาก เฟอร์นิเจอร์หนักเคลื่อน ผนังก่ออิฐหรือจุดยึดที่หลวมเริ่มแตกร้าว</td>
+              </tr>
+              <tr data-band="VII+">
+                <td><strong>MMI VII–VIII+</strong></td>
+                <td style="font-family:var(--font-mono);">&gt; 0.18 g<br><small style="color:var(--text-muted);">&gt; 1.77 m/s² (&gt; 177 Gal)</small></td>
+                <td><strong>M 5.7 – 7.0+</strong></td>
+                <td><span class="badge" style="background:rgba(239,68,68,0.22);color:#f87171;">อันตรายสูงมาก (ผิดปกติ)</span></td>
+                <td>ยืนแทบไม่อยู่ โครงสร้างเสียหายรุนแรง จุดยึดเสา–คานอาจวิบัติ ต้องอพยพทันที</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
           <h2>ตารางบันทึกและคำนวณเมทริกซ์ความสับสน (Confusion Matrix &amp; Metrics)</h2>
           <button id="btn-calc-metrics" class="btn btn-sm btn-primary">คำนวณค่าสถิติใหม่</button>
         </div>
@@ -3460,13 +3599,20 @@ body.light-mode .share-live-bar {
           <span id="eq-location-label" class="card-desc">สถานี: อ.วังน้ำเย็น จ.สระแก้ว</span>
         </div>
 
-        <div class="form-row" style="margin-top:10px;">
-          <span class="control-label">กรองแหล่งข้อมูล:</span>
-          <button class="btn btn-sm eq-filter-btn active" data-src="ALL">ทั้งหมด (Multi-Source)</button>
-          <button class="btn btn-sm eq-filter-btn" data-src="TMD">🇹🇭 TMD (กรมอุตุฯ ไทย)</button>
-          <button class="btn btn-sm eq-filter-btn" data-src="USGS">USGS (สหรัฐฯ)</button>
-          <button class="btn btn-sm eq-filter-btn" data-src="EMSC">EMSC (สากล)</button>
-          <button class="btn btn-sm eq-filter-btn" data-src="NEAR">ใกล้เรา (&le; 1,500 km)</button>
+        <div class="form-row" style="margin-top:10px; justify-content: space-between; flex-wrap: wrap;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="control-label">กรองแหล่งข้อมูล:</span>
+            <button class="btn btn-sm eq-filter-btn active" data-src="ALL">ทั้งหมด (Multi-Source)</button>
+            <button class="btn btn-sm eq-filter-btn" data-src="TMD">🇹🇭 TMD (กรมอุตุฯ ไทย)</button>
+            <button class="btn btn-sm eq-filter-btn" data-src="USGS">USGS (สหรัฐฯ)</button>
+            <button class="btn btn-sm eq-filter-btn" data-src="EMSC">EMSC (สากล)</button>
+            <button class="btn btn-sm eq-filter-btn" data-src="NEAR">ใกล้เรา (&le; 1,500 km)</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="control-label">หน่วยแสดงผล:</span>
+            <button class="btn btn-sm eq-unit-btn active" data-unit="SI">🌐 สากล (SI / UTC / m/s² / MMI)</button>
+            <button class="btn btn-sm eq-unit-btn" data-unit="TH">🇹🇭 ไทย (ICT / km / %g)</button>
+          </div>
         </div>
 
         <!-- Quick External Reference Links (TMD & USGS Map) -->
@@ -3495,15 +3641,15 @@ body.light-mode .share-live-bar {
             <strong id="eq-total-count">-</strong>
           </div>
           <div class="metric-card-sm">
-            <span>ใกล้เราที่สุด (Haversine)</span>
+            <span>ระยะห่างใกล้สุด (Δ)</span>
             <strong id="eq-nearest-dist">-</strong>
           </div>
           <div class="metric-card-sm">
-            <span>ขนาดสูงสุดในรอบ 7 วัน</span>
+            <span>ขนาดสูงสุด / ความรุนแรง (M<sub>w</sub>)</span>
             <strong id="eq-max-mag">-</strong>
           </div>
           <div class="metric-card-sm">
-            <span>เวลาคลื่น S-Wave โดยประมาณ</span>
+            <span>เวลาคลื่น P / S-Wave (SI)</span>
             <strong id="eq-swave-eta">-</strong>
           </div>
         </div>
@@ -3531,15 +3677,17 @@ body.light-mode .share-live-bar {
               <thead>
                 <tr>
                   <th>แหล่งข้อมูล</th>
-                  <th>เวลา (ไทย)</th>
-                  <th>ขนาด</th>
+                  <th>เวลา (<span id="eq-th-time-unit">UTC</span>)</th>
+                  <th>ขนาด (M<sub>w</sub>)</th>
+                  <th>ความลึก (km)</th>
                   <th>บริเวณศูนย์กลาง</th>
-                  <th>ห่างจากเรา (km / ทิศ)</th>
+                  <th>ระยะห่าง (<span id="eq-th-dist-unit">Δ</span>)</th>
+                  <th>PGA &amp; MMI ณ สถานี</th>
                   <th>ระดับเฝ้าระวัง</th>
                 </tr>
               </thead>
               <tbody id="eq-table-body">
-                <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">กำลังโหลดข้อมูล...</td></tr>
+                <tr><td colspan="8" style="text-align:center; color:var(--text-muted);">กำลังโหลดข้อมูล...</td></tr>
               </tbody>
             </table>
           </div>
@@ -4257,6 +4405,7 @@ function renderFrame() {
   drawTimeChart();
   drawFFTChart();
   drawRecordingLiveChart();
+  if (typeof updateResultsScaleUI === "function") updateResultsScaleUI();
   requestAnimationFrame(renderFrame);
 }
 
@@ -4989,6 +5138,131 @@ if ("BroadcastChannel" in window) {
 }
 
 // ============================================================================
+// Tab 4: Live Vibration -> International Seismic Units (PGA, MMI, Magnitude)
+// ============================================================================
+let resManualG = null;
+
+function convertAccelToSeismicScale(pgaG, refDistKm = 15) {
+  const gVal = Math.max(0, Number(pgaG) || 0);
+  const ms2 = gVal * 9.80665;
+  const gal = ms2 * 100;
+  const pctG = gVal * 100;
+
+  let band = "I";
+  let mmi = "MMI I";
+  let mmiShort = "ไม่รู้สึก";
+  let danger = "ปลอดภัย";
+  let dangerColor = "#10b981";
+  let dangerSub = "สภาวะปกติ";
+  let desc = "ยังไม่รู้สึกถึงแรงสั่นสะเทือน ตรวจจับได้เฉพาะเซ็นเซอร์ความไวสูง อาคารปลอดภัยสมบูรณ์";
+
+  if (gVal >= 0.18) {
+    band = "VII+";
+    mmi = gVal >= 0.34 ? "MMI VIII+" : "MMI VII";
+    mmiShort = "สั่นรุนแรงมาก";
+    danger = "อันตรายสูงมาก";
+    dangerColor = "#ef4444";
+    dangerSub = "เสี่ยงโครงสร้างเสียหาย";
+    desc = "ยืนแทบไม่อยู่ อาคารโยกตัวแรง ผนังและจุดยึดเสา–คานอาจเสียหายรุนแรง ควรอพยพและตรวจโครงสร้างทันที";
+  } else if (gVal >= 0.092) {
+    band = "VI";
+    mmi = "MMI VI";
+    mmiShort = "สั่นแรง";
+    danger = "อันตรายปานกลาง";
+    dangerColor = "#f97316";
+    dangerSub = "เฝ้าระวัง / ผิดปกติ";
+    desc = "เดินทรงตัวยาก เฟอร์นิเจอร์หนักเคลื่อน ผนังก่ออิฐหรือจุดยึดที่ไม่แข็งแรงอาจเกิดรอยร้าว";
+  } else if (gVal >= 0.039) {
+    band = "V";
+    mmi = "MMI V";
+    mmiShort = "รู้สึกชัดเจน";
+    danger = "เฝ้าระวัง";
+    dangerColor = "#f59e0b";
+    dangerSub = "เริ่มเสี่ยงเล็กน้อย";
+    desc = "รู้สึกได้ชัดเจนทุกคน ของวางไม่มั่นคงล้มได้ ปูนฉาบอาจร้าวเล็กน้อย ควรเฝ้าระวังและตรวจจุดยึด";
+  } else if (gVal >= 0.014) {
+    band = "IV";
+    mmi = "MMI IV";
+    mmiShort = "สั่นเบา–ปานกลาง";
+    danger = "ปลอดภัย";
+    dangerColor = "#38bdf8";
+    dangerSub = "ค่อนข้างปกติ";
+    desc = "หน้าต่าง ประตู และจานชามสั่นกระทบกัน คล้ายรถบรรทุกหนักวิ่งผ่าน โครงสร้างยังปลอดภัย";
+  } else if (gVal >= 0.0017) {
+    band = "II-III";
+    mmi = "MMI II–III";
+    mmiShort = "รู้สึกเบาๆ";
+    danger = "ไม่อันตราย";
+    dangerColor = "#10b981";
+    dangerSub = "ปกติ / ค่อนข้างปกติ";
+    desc = "รู้สึกสั่นเบาๆ เมื่ออยู่นิ่งบนอาคารสูง ของแขวนแกว่งเล็กน้อย ไม่ส่งผลเสียต่อโครงสร้าง";
+  }
+
+  // Inverse of empirical PGA attenuation: pgaG = 1.2 * exp(0.8 * M) / (R + 25)^1.5
+  const R = Math.max(10, Number(refDistKm) || 15);
+  const effectiveG = Math.max(0.0005, gVal);
+  const eqMagRaw = Math.log((effectiveG * Math.pow(R + 25, 1.5)) / 1.2) / 0.8;
+  const eqMag = Math.max(0.5, Math.min(8.5, eqMagRaw));
+
+  return { gVal, ms2, gal, pctG, band, mmi, mmiShort, danger, dangerColor, dangerSub, desc, eqMag };
+}
+
+function updateResultsScaleUI() {
+  if (!$("res-pga-val")) return;
+  // Convert RMS to approximate peak acceleration (crest factor ~1.414 for sinusoidal vibration)
+  const livePeakG = Math.max(0, (state.rmsG || 0) * 1.414);
+  const useG = resManualG !== null ? resManualG : livePeakG;
+  const refDist = Number($("res-ref-dist") ? $("res-ref-dist").value : 15);
+  const sc = convertAccelToSeismicScale(useG, refDist);
+
+  $("res-pga-val").textContent = `${sc.ms2.toFixed(3)} m/s²`;
+  $("res-pga-sub").textContent = `${sc.pctG.toFixed(2)} %g • ${sc.gal.toFixed(1)} Gal`;
+  $("res-mmi-val").textContent = sc.mmi;
+  $("res-mmi-sub").textContent = sc.mmiShort;
+  $("res-mag-val").textContent = `~M ${sc.eqMag.toFixed(1)}`;
+  $("res-mag-sub").textContent = `เทียบที่ระยะ ${refDist} km`;
+  $("res-danger-val").textContent = sc.danger;
+  $("res-danger-val").style.color = sc.dangerColor;
+  $("res-danger-sub").textContent = sc.dangerSub;
+  $("res-scale-desc").innerHTML = `<strong>ผลกระทบทางกายภาพในระดับนี้ (${sc.mmi}):</strong> ${sc.desc}`;
+
+  const badge = $("res-live-src-badge");
+  if (badge) {
+    if (resManualG !== null) {
+      badge.textContent = `กำลังคำนวณจากค่าที่กรอก (${resManualG} g)`;
+      badge.className = "badge badge-mono";
+    } else {
+      badge.textContent = state.sourceMode === "simulator" ? "กำลังอ่านจาก: โหมดจำลอง" : "กำลังอ่านจาก: เซ็นเซอร์จริง";
+      badge.className = state.sourceMode === "simulator" ? "badge badge-info" : "badge badge-success";
+    }
+  }
+
+  document.querySelectorAll("#res-scale-table-body tr").forEach((tr) => {
+    tr.classList.toggle("scale-row-active", tr.dataset.band === sc.band);
+  });
+}
+
+if ($("btn-res-calc-manual")) {
+  $("btn-res-calc-manual").addEventListener("click", () => {
+    const val = parseFloat($("res-manual-g").value);
+    if (!Number.isNaN(val) && val >= 0) {
+      resManualG = val;
+      updateResultsScaleUI();
+    }
+  });
+}
+if ($("btn-res-use-live")) {
+  $("btn-res-use-live").addEventListener("click", () => {
+    resManualG = null;
+    if ($("res-manual-g")) $("res-manual-g").value = "";
+    updateResultsScaleUI();
+  });
+}
+if ($("res-ref-dist")) {
+  $("res-ref-dist").addEventListener("change", updateResultsScaleUI);
+}
+
+// ============================================================================
 // Confusion Matrix Metrics Calculator (Tab 4)
 // ============================================================================
 function calculateConfusionMetrics() {
@@ -5637,6 +5911,42 @@ function focusEqOnMap(lat, lon) {
   }
 }
 
+let eqUnitMode = "SI"; // "SI" (UTC, Mw, m/s², Gal, MMI, deg, s) | "TH" (ICT, km, %g)
+
+function formatUtcTime(ts, fallback) {
+  if (!ts || Number.isNaN(Number(ts))) return fallback || "-";
+  const d = new Date(Number(ts));
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC`;
+}
+
+function kmToDeg(km) {
+  return km / 111.195;
+}
+
+function estimateSeismicImpact(mag, distKm, depthKm) {
+  const R = Math.max(5, Math.sqrt(distKm * distKm + (depthKm || 10) * (depthKm || 10)));
+  // Empirical PGA attenuation approximation (g)
+  const pgaG = Math.min(1.5, Math.max(0.00001, (1.2 * Math.exp(0.8 * mag)) / Math.pow(R + 25, 1.5)));
+  const pgaMs2 = pgaG * 9.80665;
+  const pgaGal = pgaMs2 * 100; // 1 m/s^2 = 100 Gal (cm/s^2)
+  const pctG = pgaG * 100;
+
+  let mmi = "I";
+  if (pgaG >= 0.34) mmi = "VIII+";
+  else if (pgaG >= 0.18) mmi = "VII";
+  else if (pgaG >= 0.092) mmi = "VI";
+  else if (pgaG >= 0.039) mmi = "V";
+  else if (pgaG >= 0.014) mmi = "IV";
+  else if (pgaG >= 0.0017) mmi = "II–III";
+
+  const depthClass = depthKm < 70 ? "Shallow" : (depthKm <= 300 ? "Intermediate" : "Deep");
+  const energyJ = Math.pow(10, 4.8 + 1.5 * mag);
+  const pWaveSec = Math.round(distKm / 6.0);
+  const sWaveSec = Math.round(distKm / 3.5);
+  return { pgaG, pgaMs2, pgaGal, pctG, mmi, depthClass, energyJ, pWaveSec, sWaveSec };
+}
+
 function drawEqRadar(rows) {
   const stLat = Number($("eq-lat").value || 13.503);
   const stLon = Number($("eq-lon").value || 102.185);
@@ -5673,6 +5983,11 @@ function drawEqRadar(rows) {
   rows.slice(0, 80).forEach((r) => {
     if (r.lat === undefined || r.lon === undefined) return;
     const color = r.mag >= 5.0 ? "#ef4444" : (r.mag >= 4.0 ? "#f59e0b" : "#38bdf8");
+    const imp = estimateSeismicImpact(r.mag, r.dist, r.depth);
+    const timeStr = eqUnitMode === "SI" ? formatUtcTime(r.ts, r.time) : r.time;
+    const pgaStr = eqUnitMode === "SI"
+      ? `${imp.pgaMs2.toFixed(4)} m/s² (${imp.pgaGal.toFixed(2)} Gal)`
+      : `${imp.pctG.toFixed(3)} %g`;
     L.circleMarker([r.lat, r.lon], {
       radius: Math.max(4, r.mag * 1.6),
       color,
@@ -5680,7 +5995,7 @@ function drawEqRadar(rows) {
       fillColor: color,
       fillOpacity: 0.65,
     }).bindPopup(
-      `<strong>${r.source} &bull; M ${r.mag.toFixed(1)}</strong><br>${r.place}<br>ห่างจากเรา: <strong>${Math.round(r.dist).toLocaleString()} km</strong> (${r.dir})<br>ลึก: ${r.depth.toFixed(1)} km`
+      `<strong>${r.source} &bull; M<sub>w</sub> ${r.mag.toFixed(1)}</strong><br>${r.place}<br><small>${timeStr}</small><br>ระยะห่าง: <strong>${Math.round(r.dist).toLocaleString()} km</strong> (${kmToDeg(r.dist).toFixed(2)}&deg;, ${r.dir})<br>ความลึก: ${r.depth.toFixed(1)} km (${imp.depthClass})<br>PGA: <strong>${pgaStr}</strong> &bull; MMI <strong>${imp.mmi}</strong>`
     ).addTo(eqLayerGroup);
   });
 }
@@ -5692,34 +6007,70 @@ function renderEqView() {
   else if (activeEqFilter === "EMSC") filtered = allEqRows.filter((r) => r.source === "EMSC");
   else if (activeEqFilter === "NEAR") filtered = allEqRows.filter((r) => r.dist <= 1500);
 
+  if ($("eq-th-time-unit")) $("eq-th-time-unit").textContent = eqUnitMode === "SI" ? "UTC" : "เวลาไทย ICT";
+  if ($("eq-th-dist-unit")) $("eq-th-dist-unit").textContent = eqUnitMode === "SI" ? "km / °" : "km / ทิศ";
+
   $("eq-total-count").textContent = `${filtered.length} เหตุการณ์`;
-  $("eq-nearest-dist").textContent = filtered.length ? `${Math.round(filtered[0].dist).toLocaleString()} km` : "-";
+  if (filtered.length) {
+    const nearest = filtered[0];
+    $("eq-nearest-dist").textContent = eqUnitMode === "SI"
+      ? `${Math.round(nearest.dist).toLocaleString()} km (${kmToDeg(nearest.dist).toFixed(1)}°)`
+      : `${Math.round(nearest.dist).toLocaleString()} km`;
+  } else {
+    $("eq-nearest-dist").textContent = "-";
+  }
+
   const maxMag = filtered.length ? Math.max(...filtered.map((r) => r.mag)) : 0;
-  $("eq-max-mag").textContent = filtered.length ? `M ${maxMag.toFixed(1)}` : "-";
+  if (filtered.length) {
+    const maxRow = filtered.reduce((best, cur) => (cur.mag > best.mag ? cur : best), filtered[0]);
+    const impMax = estimateSeismicImpact(maxRow.mag, maxRow.dist, maxRow.depth);
+    $("eq-max-mag").textContent = eqUnitMode === "SI"
+      ? `Mw ${maxMag.toFixed(1)} (MMI ${impMax.mmi})`
+      : `M ${maxMag.toFixed(1)} (${impMax.pctG.toFixed(2)} %g)`;
+  } else {
+    $("eq-max-mag").textContent = "-";
+  }
+
   if ($("eq-swave-eta")) {
-    const sWaveSec = filtered.length ? Math.round(filtered[0].dist / 3.5) : 0;
-    $("eq-swave-eta").textContent = filtered.length ? `~${Math.floor(sWaveSec / 60)} นาที ${sWaveSec % 60} วิ` : "-";
+    if (filtered.length) {
+      const imp0 = estimateSeismicImpact(filtered[0].mag, filtered[0].dist, filtered[0].depth);
+      $("eq-swave-eta").textContent = eqUnitMode === "SI"
+        ? `P: ${imp0.pWaveSec} s | S: ${imp0.sWaveSec} s`
+        : `~${Math.floor(imp0.sWaveSec / 60)} นาที ${imp0.sWaveSec % 60} วิ`;
+    } else {
+      $("eq-swave-eta").textContent = "-";
+    }
   }
 
   drawEqRadar(filtered);
 
   $("eq-table-body").innerHTML = filtered.slice(0, 30).map((r) => {
+    const imp = estimateSeismicImpact(r.mag, r.dist, r.depth);
     const nearRisk = r.dist < 600 && r.mag >= 4.5;
     const badgeHtml = nearRisk
       ? `<span class="badge" style="background:rgba(239,68,68,0.2);color:#f87171;">เฝ้าระวังใกล้เรา</span>`
       : `<span class="badge badge-success">ปกติ (ระยะไกล)</span>`;
     const srcCls = r.source === "USGS" ? "badge-info" : "badge-mono";
+    const timeCell = eqUnitMode === "SI" ? formatUtcTime(r.ts, r.time) : r.time;
+    const distCell = eqUnitMode === "SI"
+      ? `${Math.round(r.dist).toLocaleString()} km <small style="color:var(--text-muted);">(${kmToDeg(r.dist).toFixed(2)}°)</small>`
+      : `${Math.round(r.dist).toLocaleString()} km <small style="color:var(--text-muted);">(${r.dir})</small>`;
+    const pgaCell = eqUnitMode === "SI"
+      ? `<span>${imp.pgaMs2.toFixed(4)} m/s²</span><br><small style="color:var(--text-muted);">${imp.pgaGal.toFixed(2)} Gal &bull; MMI ${imp.mmi}</small>`
+      : `<span>${imp.pctG.toFixed(3)} %g</span><br><small style="color:var(--text-muted);">MMI ${imp.mmi}</small>`;
     return `
       <tr onclick="focusEqOnMap(${r.lat}, ${r.lon})" style="cursor:pointer;" title="คลิกเพื่อดูตำแหน่งบนแผนที่โลก">
         <td><span class="badge ${srcCls}">${r.source}</span></td>
-        <td style="font-family:var(--font-mono);font-size:0.76rem;">${r.time}</td>
-        <td><strong>M ${r.mag.toFixed(1)}</strong></td>
+        <td style="font-family:var(--font-mono);font-size:0.74rem;">${timeCell}</td>
+        <td><strong>M<sub>w</sub> ${r.mag.toFixed(1)}</strong></td>
+        <td style="font-family:var(--font-mono);">${r.depth.toFixed(1)} km<br><small style="color:var(--text-muted);">${imp.depthClass}</small></td>
         <td>${r.place}</td>
-        <td style="font-family:var(--font-mono);">${Math.round(r.dist).toLocaleString()} km <small style="color:var(--text-muted);">(${r.dir})</small></td>
+        <td style="font-family:var(--font-mono);">${distCell}</td>
+        <td style="font-family:var(--font-mono);font-size:0.75rem;">${pgaCell}</td>
         <td>${badgeHtml}</td>
       </tr>
     `;
-  }).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">ไม่พบเหตุการณ์ในเงื่อนไขที่เลือก</td></tr>`;
+  }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);">ไม่พบเหตุการณ์ในเงื่อนไขที่เลือก</td></tr>`;
 }
 
 async function fetchEarthquakes() {
@@ -5882,6 +6233,15 @@ document.querySelectorAll(".eq-filter-btn").forEach((btn) => {
     document.querySelectorAll(".eq-filter-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     activeEqFilter = btn.dataset.src;
+    renderEqView();
+  });
+});
+
+document.querySelectorAll(".eq-unit-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".eq-unit-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    eqUnitMode = btn.dataset.unit || "SI";
     renderEqView();
   });
 });
